@@ -11,7 +11,7 @@ These are participant-facing guides: they contain learning outcomes, setup instr
 | Day 1 | Agentic AI foundations, requirements-to-specification and C#/.NET implementation | Available |
 | Day 2 | Reusable agent skills, skill evaluation, ADO-driven specification generation and validation | Available |
 | Day 3 | Foundry-backed C# engineering agents, deterministic orchestration, adversarial payment review and secure development | Available |
-| Day 4 | Hosted deployment, Azure DevOps event/PR integration, CI/CD, observability, governance and capstone | Planned |
+| Day 4 | Architecture, spec-driven workflow, requirement-agent evaluation, end-to-end validation and CI/CD readiness | Guides available |
 
 ## Day 1 — Foundations and specification-driven implementation
 
@@ -28,6 +28,12 @@ Day 2 uses a separate fictional Private Banking skills workspace. It covers clie
 [Open Day 3 Participant Guide](docs/day-3/README.md)
 
 Day 3 uses a dedicated .NET 10 implementation solution and a synthetic payment-reservation scenario. It covers Microsoft Agent Framework, Azure AI Foundry, six specialised engineering agents, deterministic orchestration, human approval, race-condition/adversarial review, secure development and evaluation.
+
+## Day 4 — Validate and demonstrate the Agentic SDLC workflow
+
+[Open Day 4 Participant Guide](docs/day-4/README.md)
+
+Follow the requested order: architecture walkthrough, spec-driven workflow, requirement-agent evaluations, end-to-end workflow validation, then CI/CD readiness. The Day 4 material contains five participant activity guides and facilitator notes; there is no capstone activity.
 
 ## Working conventions
 
