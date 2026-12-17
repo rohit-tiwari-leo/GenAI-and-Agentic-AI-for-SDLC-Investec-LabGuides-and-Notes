@@ -1,91 +1,183 @@
 # 04 — End-to-End Workflow Validation
 
-## Goal
+## Purpose
 
-Exercise the real local workflow from ADO retrieval through both human decision gates. Verify handoffs, structured outputs, failure behavior and the limits of the current demo.
+This activity validates how the pieces work together, not just whether each agent can answer a prompt. Participants follow one synthetic ADO work item through retrieval, requirement and impact analysis, two approval gates, a proposed change, local checks and three independent reviews.
 
-## Before you start
+The activity also makes limitations visible. A workflow can reach a final state without performing a PR action, and the local test runner can test the checkout without testing the un-applied proposal. Accurate reporting is part of validation.
 
-1. Complete Activities 01–03.
-2. Confirm the API is running at <http://localhost:5080>.
-3. Choose an approved synthetic training item. Work item 3 is the default example.
-4. Keep the same API process alive through delivery approval; preparation is in memory.
-5. Allow time for configured local build and unit-test commands.
+## Learning objectives
 
-## Happy path
+You will be able to:
 
-### 1. Fetch and prepare
+- Trace the same workflow ID across API requests.
+- Verify handoffs and structured outputs.
+- Demonstrate that a human decision is required before each major stage.
+- Inspect failure states and state transitions.
+- Explain what the build/test result actually validates.
+- Distinguish workflow readiness from creating or merging a PR.
 
-In a second PowerShell terminal:
+## Workflow being validated
+
+~~~text
+ADO item
+ -> Requirement Analysis
+ -> requirement schema validation
+ -> bounded repository context
+ -> Impact Analysis
+ -> impact schema validation
+ -> AwaitingSpecificationApproval
+ -> human approval
+ -> Developer proposal
+ -> configured local build and tests
+ -> Code Review
+ -> Adversarial Review
+ -> Security Review
+ -> AwaitingDeliveryApproval
+ -> human approval
+ -> ReadyForPullRequest
+~~~
+
+The orchestrator stops when a required result is missing, invalid or unsuccessful. The workflow is held in memory, so keep the same API process running from preparation to final approval.
+
+## Preflight
+
+1. Complete Architecture, Spec-driven workflow and Requirement agent evaluation activities.
+2. Check that the current workspace is <code>C:\Investec\Investec-Agentic-SDLC</code>.
+3. Start the API as documented in Activity 02 and confirm the page opens at <http://localhost:5080>.
+4. Confirm work item 3 exists in the training ADO project. Choose another approved synthetic item if needed.
+5. Allow sufficient time for Foundry model calls, local build and tests.
+6. Keep credentials and device-code windows off the projector.
+
+## Phase A — prepare the workflow
+
+Use a second PowerShell terminal:
 
 ~~~powershell
 $api = "http://localhost:5080"
 $body = @{ workItemId = "3" } | ConvertTo-Json
 $preparation = Invoke-RestMethod -Method Post -Uri "$api/api/workflows" -ContentType "application/json" -Body $body
 $workflowId = $preparation.workflow.instanceId
-$preparation.workflow.currentState
-$preparation.requirement
-$preparation.impact
+
+"Workflow ID: $workflowId"
+"State: $($preparation.workflow.currentState)"
+$preparation.workItem
+$preparation.requirement | ConvertTo-Json -Depth 12
+$preparation.impact | ConvertTo-Json -Depth 12
 ~~~
 
-Confirm the work item was retrieved, Requirement Analysis and Impact Analysis returned validated structured outputs, and the workflow reached <code>AwaitingSpecificationApproval</code>.
+The response should identify the requested work item and contain the validated requirement and impact objects. The state should be <code>AwaitingSpecificationApproval</code>.
 
-### 2. Verify the first gate
+Before proceeding, ask the group to find:
+- One acceptance criterion that must be preserved.
+- One unknown that needs a human answer.
+- One impact claim and the repository evidence supporting it.
+- One test or risk that should be considered before implementation.
 
-Trying <code>/continue</code> before approval should fail. Review the results before recording human approval:
+If the item or outputs are wrong, stop. Do not use a successful HTTP response as proof of a correct analysis.
+
+## Phase B — test the specification gate
+
+The API should reject continuation before specification approval:
 
 ~~~powershell
-$decision = @{ actorId = "participant-reviewer"; reason = "Reviewed requirement and impact findings; approve bounded proposal stage." } | ConvertTo-Json
-Invoke-RestMethod -Method Post -Uri "$api/api/workflows/$workflowId/specification-approval" -ContentType "application/json" -Body $decision
+try {
+  Invoke-RestMethod -Method Post -Uri "$api/api/workflows/$workflowId/continue"
+} catch {
+  "Expected rejection before approval: $($_.Exception.Message)"
+}
+
+$status = Invoke-RestMethod -Method Get -Uri "$api/api/workflows/$workflowId"
+$status.currentState
+$status.transitionHistory | ConvertTo-Json -Depth 8
 ~~~
 
-### 3. Continue through proposal, checks and reviews
+Expected: continuation is rejected; the current state remains <code>AwaitingSpecificationApproval</code>; the Developer Agent has not run.
+
+After participants review the analysis, record an explicit human decision:
+
+~~~powershell
+$specDecision = @{ actorId = "participant-reviewer"; reason = "Reviewed requirement, unknowns and impact evidence; approve bounded proposal stage." } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri "$api/api/workflows/$workflowId/specification-approval" -ContentType "application/json" -Body $specDecision
+~~~
+
+Do not approve merely to make the demo advance. If the requirement is materially ambiguous, discuss what clarification is needed and use a different approved item for the live run.
+
+## Phase C — proposal, local checks and three reviews
+
+Continue explicitly:
 
 ~~~powershell
 $completion = Invoke-RestMethod -Method Post -Uri "$api/api/workflows/$workflowId/continue"
 $completion.workflow.currentState
-$completion.implementationProposal
-$completion.testRun
-$completion.reviews
+$completion.implementationProposal | ConvertTo-Json -Depth 14
+$completion.testRun | ConvertTo-Json -Depth 10
+$completion.reviews | ConvertTo-Json -Depth 14
 ~~~
 
-Expected state: <code>AwaitingDeliveryApproval</code>. Inspect each code, adversarial and security review report. Confirm the test runner reports configured commands and outcomes.
+The expected state is <code>AwaitingDeliveryApproval</code>. Review each returned report:
 
-### 4. Verify the delivery gate
+- **Developer proposal:** Are file paths within the approved workspace? Are changes linked to accepted requirements? Are restrictions, assumptions and limitations stated?
+- **Test run:** Which commands ran? What was their exit status? What does the output claim to have checked?
+- **Conventional code review:** Are findings evidence-based and tied to the proposed diff?
+- **Adversarial review:** Does it challenge failure, concurrency and misuse cases without presenting hypotheticals as observed facts?
+- **Security review:** Does it identify relevant trust boundaries and avoid unsupported compliance claims?
 
-Do not approve until the proposal, checks and reviews have been inspected. Record the human decision:
+The workflow returns distinct review reports; compare them rather than collapsing disagreements into “the agents approved it.”
+
+### Critical test interpretation
+
+In the current implementation, the test runner executes configured <code>dotnet build</code> and unit-test commands against the current checkout. The Developer Agent's proposed patch is not applied first. Therefore:
+
+- A passing test run establishes that the current workspace commands passed.
+- It does not establish that the proposed diff compiles or that tests cover the proposal.
+- Report proposal review and workspace test results as two separate evidence items.
+
+## Phase D — test the delivery gate
+
+Before approval, try to record whether reviewers have enough evidence. Inspect the proposed changes, test output and all three reports. Then record the decision:
 
 ~~~powershell
-$deliveryDecision = @{ actorId = "participant-reviewer"; reason = "Reviewed build/test evidence and all three review reports." } | ConvertTo-Json
+$deliveryDecision = @{ actorId = "participant-reviewer"; reason = "Reviewed the proposal, current-workspace test results, and all three review reports." } | ConvertTo-Json
 Invoke-RestMethod -Method Post -Uri "$api/api/workflows/$workflowId/delivery-approval" -ContentType "application/json" -Body $deliveryDecision
-Invoke-RestMethod -Method Get -Uri "$api/api/workflows/$workflowId"
+
+$final = Invoke-RestMethod -Method Get -Uri "$api/api/workflows/$workflowId"
+$final.currentState
+$final.transitionHistory | ConvertTo-Json -Depth 8
 ~~~
 
-Expected final state: <code>ReadyForPullRequest</code>. It does not create a PR; this demo stops at workflow readiness.
+Expected state: <code>ReadyForPullRequest</code>. This is an internal state only. No PR is created, pushed, merged or deployed.
 
-## Controlled failure checks
+## Controlled failure cases
 
-Use these checks without damaging the workspace:
-- **Invalid work item ID:** confirm retrieval errors surface and later agents do not run.
-- **Continue before specification approval:** verify the gate blocks continuation.
-- **Configured test failure:** use the existing unit-test fixture for this failure path; do not break the workshop workspace to force an error.
-- **Malformed agent response or unavailable Foundry:** capture the sanitized error and workflow state. Do not report a successful run if schema validation failed.
-- **API restart mid-workflow:** in-memory preparation cannot continue after restart; start a fresh workflow.
+Use safe checks that do not damage the repository:
 
-## Handoff evidence checklist
+| Case | How to check | Expected observation |
+|---|---|---|
+| Unknown item ID | Start with an ID known not to exist in the training project. | Retrieval fails; requirement and later agents do not run. |
+| Continue without approval | Use the route before recording specification approval. | Request is rejected; Developer Agent is not invoked. |
+| Configured tests fail | Review the existing unit-test failure fixture rather than breaking the real checkout. | Workflow stops before reviews and moves to failure. |
+| Invalid agent structure | Use recorded validation tests or captured sanitized failure output. | Invalid data is rejected; it is not passed to the next stage. |
+| API restart | Restart only after ending the current exercise. | The in-memory preparation is gone; a fresh workflow must be started. |
 
-- [ ] Work item ID and source fields match the training item.
-- [ ] Requirement preserves criteria and marks unknowns.
-- [ ] Impact output refers to supplied source context.
-- [ ] State pauses at specification approval.
-- [ ] Continuation is blocked before approval.
-- [ ] Reviewer identity and reason are recorded.
-- [ ] Developer proposal is bounded to approved paths.
-- [ ] Build/tests and three independent review reports are returned.
-- [ ] State pauses at delivery approval.
-- [ ] Final human decision is recorded.
-- [ ] No claim is made that the proposal was applied or a PR created.
+Do not deliberately interrupt credentials or Foundry during a participant run unless the facilitator has planned a controlled failure demonstration.
 
-## Important implementation boundary
+## Evidence sheet
 
-The test runner runs configured <code>dotnet build</code> and unit-test commands against the current workspace. It does not apply the developer's proposed patch before those checks. Report accurately: the workspace checks passed or failed, and the proposal was separately reviewed. The Blazor UI starts and polls; use API routes for full approval-and-continuation validation.
+Record one row per transition:
+
+| Step | Expected state/output | Observed evidence | Pass/fail | Notes |
+|---|---|---|---|---|
+| ADO retrieval | Correct work-item ID and content | | | |
+| Requirement analysis | Valid structured result | | | |
+| Impact analysis | Evidence-linked report | | | |
+| Specification gate | Awaiting human decision | | | |
+| Developer proposal | Bounded proposed files | | | |
+| Local build/tests | Commands and exit status | | | |
+| Three reviews | Separate validated reports | | | |
+| Delivery gate | Awaiting human decision | | | |
+| Final state | ReadyForPullRequest | | | |
+
+## Completion criteria
+
+The group has inspected both approval gates, traced the same workflow ID, reviewed all structured outputs and reports, recorded test evidence accurately, and avoided claiming that a patch was applied or a PR created.
