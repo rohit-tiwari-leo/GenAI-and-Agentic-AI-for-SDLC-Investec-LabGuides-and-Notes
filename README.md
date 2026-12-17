@@ -10,7 +10,7 @@ The guides are designed to be used alongside the separate implementation reposit
 |---|---|---|
 | Day 1 | Agentic AI foundations, spec-driven planning and C#/.NET development | Available |
 | Day 2 | AI-assisted testing, debugging, failure analysis and root-cause analysis | Available |
-| Day 3 | Enterprise GenAI, Azure AI Foundry and multi-agent SDLC workflows | Planned |
+| Day 3 | Bounded agents, orchestration, multi-agent handoffs, governance and optional Microsoft Foundry | Available |
 | Day 4 | Agentic CI/CD, evaluation, observability, guardrails and capstone | Planned |
 
 ## Day 1 — Specify and Build
@@ -24,6 +24,12 @@ The Day 1 folder contains concepts and study notes, environment setup, requireme
 Start here: [Day 2 Participant Guide](docs/day-2/README.md)
 
 The Day 2 folder covers xUnit test design, test inventory, boundary analysis, coverage interpretation, seeded defect reproduction, evidence-driven root-cause analysis and regression verification.
+
+## Day 3 — Bounded Agents and Orchestration
+
+Start here: [Day 3 Participant Guide](docs/day-3/README.md)
+
+The Day 3 folder covers agent architecture and governance, running the local .NET agent, tool-boundary security, structured multi-agent handoffs, human approval and optional Microsoft Foundry integration.
 
 ## Working conventions
 
