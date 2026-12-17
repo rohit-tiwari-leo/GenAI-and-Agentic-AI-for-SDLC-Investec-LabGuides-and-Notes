@@ -2,46 +2,45 @@
 
 Participant study notes, detailed hands-on labs, reference material and exercises for the four-day enterprise bootcamp.
 
-The guides are designed to be used alongside the separate implementation repository. They explain the concepts, provide step-by-step lab instructions, include ready-to-use GitHub Copilot prompts, and define expected outcomes and validation checkpoints.
+These are participant-facing guides: they contain learning outcomes, setup instructions, commands, ready-to-use Copilot prompts, expected results, validation checkpoints and troubleshooting. The application implementation remains in a separate repository.
 
 ## Bootcamp guide map
 
 | Day | Focus | Status |
 |---|---|---|
-| Day 1 | Agentic AI foundations, spec-driven planning and C#/.NET development | Available |
-| Day 2 | AI-assisted testing, debugging, failure analysis and root-cause analysis | Available |
-| Day 3 — Available ([participant guide](docs/day-3/README.md))nded agents, orchestration, multi-agent handoffs, governance and optional Microsoft Foundry | Available |
-| Day 4 | Agentic CI/CD, evaluation, observability, guardrails and capstone | Planned |
+| Day 1 | Agentic AI foundations, requirements-to-specification and C#/.NET implementation | Available |
+| Day 2 | Reusable agent skills, skill evaluation, ADO-driven specification generation and validation | Available |
+| Day 3 | Foundry-backed C# engineering agents, deterministic orchestration, adversarial payment review and secure development | Available |
+| Day 4 | Hosted deployment, Azure DevOps event/PR integration, CI/CD, observability, governance and capstone | Planned |
 
-## Day 1 — Specify and Build
+## Day 1 — Foundations and specification-driven implementation
 
-Start here: [Day 1 Participant Guide](docs/day-1/README.md)
+[Open Day 1 Participant Guide](docs/day-1/README.md)
 
-The Day 1 folder contains concepts and study notes, environment setup, requirements interrogation, specification design, implementation planning, C#/.NET labs, validation and reflection.
+## Day 2 — Reusable skills and spec-driven workflow
 
-## Day 2 — Test, Diagnose and Improve
+[Open Day 2 Participant Guide](docs/day-2/README.md)
 
-Start here: [Day 2 Participant Guide](docs/day-2/README.md)
+Day 2 uses a separate fictional Private Banking skills workspace. It covers client intelligence, API impact analysis, code review/test design, skill evaluation, ADO work-item retrieval and specification validation.
 
-The Day 2 folder covers xUnit test design, test inventory, boundary analysis, coverage interpretation, seeded defect reproduction, evidence-driven root-cause analysis and regression verification.
+## Day 3 — Build secure, resilient engineering agents
 
-## Day 3 — Available ([participant guide](docs/day-3/README.md))nded Agents and Orchestration
+[Open Day 3 Participant Guide](docs/day-3/README.md)
 
-Start here: [Day 3 — Available ([participant guide](docs/day-3/README.md))nt Guide](docs/day-3/README.md)
-
-The Day 3 — Available ([participant guide](docs/day-3/README.md))nt architecture and governance, running the local .NET agent, tool-boundary security, structured multi-agent handoffs, human approval and optional Microsoft Foundry integration.
+Day 3 uses a dedicated .NET 10 implementation solution and a synthetic payment-reservation scenario. It covers Microsoft Agent Framework, Azure AI Foundry, six specialised engineering agents, deterministic orchestration, human approval, race-condition/adversarial review, secure development and evaluation.
 
 ## Working conventions
 
-- Follow the guides in numerical order.
-- Use the implementation repository and branch provided by the instructor.
-- Treat business requirements and approved specifications as authoritative.
+- Follow each day's guides in sequence.
+- Keep Day 1, Day 2 and Day 3/Day 4 workspaces separate.
+- Use the implementation repository and branch designated for the relevant exercise.
 - Review all Copilot-generated changes before applying them.
 - Run the specified build and tests; do not rely solely on AI explanations.
 - Use synthetic training data only. Never commit credentials, customer data, secrets or production logs.
+- Treat all generated output as a proposal until verified.
 
 ## Separate implementation repository
 
 [GenAI-and-Agentic-AI-for-SDLC-Investec](https://github.com/rohit-tiwari-leo/GenAI-and-Agentic-AI-for-SDLC-Investec)
 
-The participant guides repository is documentation-first. Application code and implementation exercises remain in the implementation repository.
+The repository linked above is the original implementation workspace. The Day 3/Day 4 solution described in the Day 3 guide is a separate Azure Repos project/repository named Investec-Agentic-SDLC. Do not assume these repositories are interchangeable.
